@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  button{font-family:inherit}
+  input,select{font-family:inherit}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes toastIn{from{opacity:0;transform:transl(-50%,12px)}to{opacity:1}}
+  .scrollarea::-webkit-scrollbar{width:10px;height:10px}
+  .scrollarea::-webkit-scrollbar-thumb{background:rgba(120,120,120,.28);border-radius:8px;border:3px solid transparent;background-clip:content-box}
+  .scrollarea::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<div style="{{ ui.stage }}">
+  <div style="{{ ui.chromeBar }}">
+    <div style="{{ ui.crumbWrap }}">
+      <span style="{{ ui.crumbDot }}"></span>
+      <span style="{{ ui.crumbMuted }}">Notion</span>
+      <span style="{{ ui.crumbSep }}">/</span>
+      <span style="{{ ui.crumbMuted }}">Operations</span>
+      <span style="{{ ui.crumbSep }}">/</span>
+      <span style="{{ ui.crumb }}">{{ brandName }}</span>
+      <span style="{{ ui.embedTag }}">embedded</span>
+    </div>
+    <div style="{{ ui.chromeRight }}">
+      <div style="{{ ui.devGroup }}">
+        <button style="{{ ui.devBtn.mobile }}" onClick="{{ setDevice.mobile }}" title="Mobile">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"></rect><line x1="11" y1="18" x2="13" y2="18"></line></svg>
+        </button>
+        <button style="{{ ui.devBtn.tablet }}" onClick="{{ setDevice.tablet }}" title="Tablet">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"></rect><line x1="11" y1="18" x2="13" y2="18"></line></svg>
+        </button>
+        <button style="{{ ui.devBtn.desktop }}" onClick="{{ setDevice.desktop }}" title="Desktop">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        </button>
+      </div>
+      <button style="{{ ui.themeBtn }}" onClick="{{ toggleTheme }}" title="Toggle theme">{{ themeIcon }}</button>
+    </div>
+  </div>
+
+  <div style="{{ ui.deviceFrame }}">
+    <div style="{{ ui.page }}">
+
+      <sc-if value="{{ showSidebar }}" hint-placeholder-val="{{ true }}">
+        <aside style="{{ ui.sidebar }}">
+          <div style="{{ ui.brand }}">
+            <span style="{{ ui.brandDot }}">◆</span>
+            <span style="{{ ui.brandName }}">{{ brandName }}</span>
+          </div>
+          <nav style="{{ ui.navWrap }}">
+            <button style="{{ ui.navS.dashboard }}" onClick="{{ goto.dashboard }}"><svg style="{{ ui.navIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>Dashboard</button>
+            <button style="{{ ui.navS.subscriptions }}" onClick="{{ goto.subscriptions }}"><svg style="{{ ui.navIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>Subscriptions</button>
+            <button style="{{ ui.navS.renewals }}" onClick="{{ goto.renewals }}"><svg style="{{ ui.navIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>Renewals</button>
+            <button style="{{ ui.navS.reports }}" onClick="{{ goto.reports }}"><svg style="{{ ui.navIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>Reports</button>
+            <button style="{{ ui.navS.settings }}" onClick="{{ goto.settings }}"><svg style="{{ ui.navIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Settings</button>
+          </nav>
+          <div style="{{ ui.sideFoot }}">
+            <div style="{{ ui.integ }}"><span style="{{ ui.integDot }}"></span>Notion connected</div>
+            <div style="{{ ui.integ }}"><span style="{{ ui.integDot }}"></span>Google Drive synced</div>
+            <div style="{{ ui.userRow }}">
+              <span style="{{ ui.avatar }}">MR</span>
+              <span style="{{ ui.userMeta }}"><b style="{{ ui.userName }}">Maya Rao</b><span style="{{ ui.userRole }}">Owner</span></span>
+            </div>
+          </div>
+        </aside>
+      </sc-if>
+
+      <main style="{{ ui.main }}">
+        <header style="{{ ui.topbar }}">
+          <div style="{{ ui.topLeft }}">
+            <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+              <button style="{{ ui.backBtn }}" onClick="{{ goBack }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+            </sc-if>
+            <span style="{{ ui.pageTitle }}">{{ pageTitle }}</span>
+          </div>
+          <div style="{{ ui.topRight }}">
+            <button style="{{ ui.bellBtn }}" onClick="{{ openRenewals }}" title="Renewals"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><sc-if value="{{ hasAlerts }}" hint-placeholder-val="{{ true }}"><span style="{{ ui.bellDot }}"></span></sc-if></button>
+            <sc-if value="{{ showAdd }}" hint-placeholder-val="{{ true }}">
+              <button style="{{ ui.primaryBtn }}" onClick="{{ openAdd }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span style="{{ ui.addLabel }}">Add subscription</span></button>
+            </sc-if>
+          </div>
+        </header>
+
+        <div style="{{ ui.content }}" class="scrollarea">
+
+          <!-- ============ DASHBOARD ============ -->
+          <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+              <div style="{{ ui.kpiGrid }}">
+                <div style="{{ ui.skel.kpi }}"></div><div style="{{ ui.skel.kpi }}"></div><div style="{{ ui.skel.kpi }}"></div><div style="{{ ui.skel.kpi }}"></div>
+              </div>
+              <div style="{{ ui.skel.block }}"></div>
+              <div style="{{ ui.skel.block }}"></div>
+            </sc-if>
+            <sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ ui.kpiGrid }}">
+                <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+                  <div style="{{ k.style }}">
+                    <span style="{{ k.labelStyle }}">{{ k.label }}</span>
+                    <span style="{{ k.valueStyle }}">{{ k.value }}</span>
+                    <span style="{{ k.deltaStyle }}">{{ k.delta }}</span>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div style="{{ ui.dashGrid }}">
+                <section style="{{ ui.card }}">
+                  <div style="{{ ui.cardHead }}"><span style="{{ ui.sectionTitle }}">Upcoming renewals</span><button style="{{ ui.linkBtn }}" onClick="{{ goto.renewals }}">View calendar</button></div>
+                  <sc-for list="{{ upcoming }}" as="s" hint-placeholder-count="4">
+                    <button style="{{ ui.renewRow }}" onClick="{{ s.open }}">
+                      <span style="{{ s.iconStyle }}">{{ s.initial }}</span>
+                      <span style="{{ ui.renewMeta }}"><b style="{{ ui.renewName }}">{{ s.name }}</b><span style="{{ ui.renewSub }}">{{ s.costLabel }}</span></span>
+                      <span style="{{ ui.renewRight }}"><span style="{{ s.daysStyle }}">{{ s.daysLabel }}</span><span style="{{ ui.renewDate }}">{{ s.renewalLabel }}</span></span>
+                    </button>
+                  </sc-for>
+                </section>
+
+                <section style="{{ ui.card }}">
+                  <div style="{{ ui.cardHead }}"><span style="{{ ui.sectionTitle }}">Spend by category</span><span style="{{ ui.muted }}">monthly</span></div>
+                  <sc-for list="{{ catBars }}" as="c" hint-placeholder-count="5">
+                    <div style="{{ ui.catRow }}">
+                      <span style="{{ ui.catLabel }}"><span style="{{ c.dotStyle }}"></span>{{ c.name }}</span>
+                      <div style="{{ ui.catTrack }}"><div style="{{ c.barStyle }}"></div></div>
+                      <span style="{{ ui.catVal }}">{{ c.value }}</span>
+                    </div>
+                  </sc-for>
+                </section>
+              </div>
+
+              <section style="{{ ui.card }}">
+                <div style="{{ ui.cardHead }}"><span style="{{ ui.sectionTitle }}">Recent activity</span><span style="{{ ui.muted }}">synced from Drive &amp; Notion</span></div>
+                <sc-for list="{{ activity }}" as="a" hint-placeholder-count="5">
+                  <div style="{{ ui.actRow }}">
+                    <span style="{{ a.dotStyle }}"></span>
+                    <span style="{{ ui.actText }}">{{ a.text }}</span>
+                    <span style="{{ ui.actTime }}">{{ a.time }}</span>
+                  </div>
+                </sc-for>
+              </section>
+            </sc-if>
+          </sc-if>
+
+          <!-- ============ SUBSCRIPTIONS ============ -->
+          <sc-if value="{{ isSubs }}" hint-placeholder-val="{{ false }}">
+            <div style="{{ ui.searchWrap }}">
+              <span style="{{ ui.searchIcon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+              <input style="{{ ui.searchInput }}" placeholder="Search vendors, categories…" value="{{ query }}" onInput="{{ onQuery }}" />
+            </div>
+            <div style="{{ ui.chipRow }}" class="scrollarea">
+              <sc-for list="{{ filterChips }}" as="f" hint-placeholder-count="5">
+                <button style="{{ f.style }}" onClick="{{ f.set }}">{{ f.label }}</button>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ ui.empty }}">
+                <div style="{{ ui.emptyIcon }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
+                <b style="{{ ui.emptyTitle }}">No subscriptions match</b>
+                <span style="{{ ui.emptyText }}">Try a different search or clear the filters.</span>
+                <button style="{{ ui.ghostBtn }}" onClick="{{ clearFilters }}">Clear filters</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
+              <div style="{{ ui.tableCard }}">
+                <div style="{{ ui.thead }}">
+                  <span style="{{ ui.thVendor }}">Vendor</span>
+                  <span style="{{ ui.thCat }}">Category</span>
+                  <span style="{{ ui.thCost }}">Cost</span>
+                  <span style="{{ ui.thDate }}">Next renewal</span>
+                  <span style="{{ ui.thStatus }}">Status</span>
+                </div>
+                <sc-for list="{{ rows }}" as="s" hint-placeholder-count="6">
+                  <button style="{{ ui.trow }}" onClick="{{ s.open }}">
+                    <span style="{{ ui.tdVendor }}"><span style="{{ s.iconStyle }}">{{ s.initial }}</span><span style="{{ ui.tdVendorMeta }}"><b style="{{ ui.tdName }}">{{ s.name }}</b><span style="{{ ui.tdVendorSub }}">{{ s.vendor }}</span></span></span>
+                    <span style="{{ ui.tdCat }}">{{ s.category }}</span>
+                    <span style="{{ ui.tdCost }}"><b style="{{ ui.tdName }}">{{ s.costLabel }}</b><span style="{{ ui.tdVendorSub }}">{{ s.cycleLabel }}</span></span>
+                    <span style="{{ ui.tdDate }}"><span style="{{ ui.tdName }}">{{ s.renewalLabel }}</span><span style="{{ s.daysStyle }}">{{ s.daysLabel }}</span></span>
+                    <span style="{{ ui.tdStatus }}"><span style="{{ s.statusStyle }}">{{ s.statusLabel }}</span></span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showCards }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ ui.cardList }}">
+                <sc-for list="{{ rows }}" as="s" hint-placeholder-count="5">
+                  <button style="{{ ui.subCard }}" onClick="{{ s.open }}">
+                    <div style="{{ ui.subCardTop }}">
+                      <span style="{{ s.iconStyle }}">{{ s.initial }}</span>
+                      <span style="{{ ui.subCardName }}"><b style="{{ ui.tdName }}">{{ s.name }}</b><span style="{{ ui.tdVendorSub }}">{{ s.category }}</span></span>
+                      <span style="{{ s.statusStyle }}">{{ s.statusLabel }}</span>
+                    </div>
+                    <div style="{{ ui.subCardBot }}">
+                      <span style="{{ ui.subCardCost }}"><b style="{{ ui.tdName }}">{{ s.costLabel }}</b> <span style="{{ ui.tdVendorSub }}">{{ s.cycleLabel }}</span></span>
+                      <span style="{{ ui.subCardRen }}"><span style="{{ ui.tdVendorSub }}">{{ s.renewalLabel }}</span><span style="{{ s.daysStyle }}">{{ s.daysLabel }}</span></span>
+                    </div>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <!-- ============ RENEWALS ============ -->
+          <sc-if value="{{ isRenewals }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ showCalendar }}" hint-placeholder-val="{{ true }}">
+              <section style="{{ ui.card }}">
+                <div style="{{ ui.calHead }}">
+                  <span style="{{ ui.sectionTitle }}">{{ monthLabel }}</span>
+                  <div style="{{ ui.calNav }}">
+                    <button style="{{ ui.iconBtn }}" onClick="{{ prevMonth }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                    <button style="{{ ui.iconBtn }}" onClick="{{ nextMonth }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                  </div>
+                </div>
+                <div style="{{ ui.calDow }}">
+                  <sc-for list="{{ dow }}" as="d" hint-placeholder-count="7"><span style="{{ ui.dowCell }}">{{ d }}</span></sc-for>
+                </div>
+                <div style="{{ ui.calGrid }}">
+                  <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="42">
+                    <div style="{{ c.style }}">
+                      <span style="{{ c.dayStyle }}">{{ c.day }}</span>
+                      <sc-for list="{{ c.chips }}" as="ch" hint-placeholder-count="1"><span style="{{ ch.style }}">{{ ch.label }}</span></sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+            </sc-if>
+
+            <section style="{{ ui.card }}">
+              <div style="{{ ui.cardHead }}"><span style="{{ ui.sectionTitle }}">Agenda</span><span style="{{ ui.muted }}">next renewals</span></div>
+              <sc-for list="{{ agenda }}" as="s" hint-placeholder-count="6">
+                <button style="{{ ui.renewRow }}" onClick="{{ s.open }}">
+                  <span style="{{ s.iconStyle }}">{{ s.initial }}</span>
+                  <span style="{{ ui.renewMeta }}"><b style="{{ ui.renewName }}">{{ s.name }}</b><span style="{{ ui.renewSub }}">{{ s.costLabel }} · {{ s.cycleLabel }}</span></span>
+                  <span style="{{ ui.renewRight }}"><span style="{{ s.daysStyle }}">{{ s.daysLabel }}</span><span style="{{ ui.renewDate }}">{{ s.renewalLabel }}</span></span>
+                </button>
+              </sc-for>
+            </section>
+          </sc-if>
+
+          <!-- ============ DETAIL ============ -->
+          <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+            <section style="{{ ui.detailHead }}">
+              <span style="{{ detail.iconStyle }}">{{ detail.initial }}</span>
+              <div style="{{ ui.detailHeadMeta }}">
+                <div style="{{ ui.detailTitleRow }}"><b style="{{ ui.detailName }}">{{ detail.name }}</b><span style="{{ detail.statusStyle }}">{{ detail.statusLabel }}</span></div>
+                <span style="{{ ui.detailVendor }}">{{ detail.vendor }} · {{ detail.category }}</span>
+              </div>
+              <div style="{{ ui.detailActions }}">
+                <button style="{{ ui.ghostBtn }}" onClick="{{ editCurrent }}">Edit</button>
+                <button style="{{ ui.primaryBtn }}" onClick="{{ uploadInvoice }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span style="{{ ui.addLabel }}">Upload invoice</span></button>
+              </div>
+            </section>
+
+            <div style="{{ ui.tabs }}">
+              <button style="{{ ui.tab.overview }}" onClick="{{ setTab.overview }}">Overview</button>
+              <button style="{{ ui.tab.invoices }}" onClick="{{ setTab.invoices }}">Invoices ({{ detail.invoiceCount }})</button>
+              <button style="{{ ui.tab.activity }}" onClick="{{ setTab.activity }}">Activity</button>
+            </div>
+
+            <sc-if value="{{ tabOverview }}" hint-placeholder-val="{{ true }}">
+              <div style="{{ ui.detailGrid }}">
+                <section style="{{ ui.card }}">
+                  <span style="{{ ui.sectionTitle }}">Billing</span>
+                  <div style="{{ ui.factGrid }}">
+                    <div style="{{ ui.fact }}"><span style="{{ ui.factLabel }}">Cost</span><b style="{{ ui.factVal }}">{{ detail.costLabel }}</b></div>
+                    <div style="{{ ui.fact }}"><span style="{{ ui.factLabel }}">Cycle</span><b style="{{ ui.factVal }}">{{ detail.cycleLabel }}</b></div>
+                    <div style="{{ ui.fact }}"><span style="{{ ui.factLabel }}">Next renewal</span><b style="{{ ui.factVal }}">{{ detail.renewalLabel }}</b></div>
+                    <div style="{{ ui.fact }}"><span style="{{ ui.factLabel }}">Auto-renew</span><b style="{{ ui.factVal }}">{{ detail.autoLabel }}</b></div>
+                    <div style="{{ ui.fact }}"><span style="{{ ui.factLabel }}">Payment</span><b style="{{ ui.factVal }}">{{ detail.method }}</b></div>
+                    <div style="{{ ui.fact }}"><span style="{{ ui.factLabel }}">Owner</span><b style="{{ ui.factVal }}">{{ detail.owner }}</b></div>
+                  </div>
+                </section>
+                <section style="{{ ui.card }}">
+                  <span style="{{ ui.sectionTitle }}">Linked resources</span>
+                  <div style="{{ ui.linkList }}">
+                    <button style="{{ ui.resRow }}" onClick="{{ openLink }}"><span style="{{ ui.resIcon }}">SOP</span><span style="{{ ui.resMeta }}"><b style="{{ ui.tdName }}">{{ detail.sop }}</b><span style="{{ ui.tdVendorSub }}">Notion page</span></span><span style="{{ ui.extIcon }}">↗</span></button>
+                    <button style="{{ ui.resRow }}" onClick="{{ openLink }}"><span style="{{ ui.resIconDrive }}">▱</span><span style="{{ ui.resMeta }}"><b style="{{ ui.tdName }}">{{ detail.drive }}</b><span style="{{ ui.tdVendorSub }}">Google Drive folder · {{ detail.invoiceCount }} files</span></span><span style="{{ ui.extIcon }}">↗</span></button>
+                    <button style="{{ ui.resRow }}" onClick="{{ openLink }}"><span style="{{ ui.resIcon }}">RPT</span><span style="{{ ui.resMeta }}"><b style="{{ ui.tdName }}">Monthly Report — Jun 2026</b><span style="{{ ui.tdVendorSub }}">Notion database row</span></span><span style="{{ ui.extIcon }}">↗</span></button>
+                  </div>
+                </section>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ tabInvoices }}" hint-placeholder-val="{{ false }}">
+              <section style="{{ ui.card }}">
+                <div style="{{ ui.cardHead }}"><span style="{{ ui.sectionTitle }}">Invoices</span><button style="{{ ui.linkBtn }}" onClick="{{ uploadInvoice }}">+ Upload</button></div>
+                <sc-for list="{{ detailInvoices }}" as="i" hint-placeholder-count="5">
+                  <button style="{{ ui.invRow }}" onClick="{{ openLink }}">
+                    <span style="{{ ui.invIcon }}">PDF</span>
+                    <span style="{{ ui.invMeta }}"><b style="{{ ui.tdName }}">{{ i.id }}</b><span style="{{ ui.tdVendorSub }}">{{ i.date }}</span></span>
+                    <span style="{{ ui.invAmt }}">{{ i.amount }}</span>
+                    <span style="{{ ui.extIcon }}">↗</span>
+                  </button>
+                </sc-for>
+              </section>
+            </sc-if>
+
+            <sc-if value="{{ tabActivity }}" hint-placeholder-val="{{ false }}">
+              <section style="{{ ui.card }}">
+                <span style="{{ ui.sectionTitle }}">Activity</span>
+                <sc-for list="{{ detailActivity }}" as="a" hint-placeholder-count="4">
+                  <div style="{{ ui.timelineRow }}"><span style="{{ a.dotStyle }}"></span><span style="{{ ui.actText }}">{{ a.text }}</span><span style="{{ ui.actTime }}">{{ a.time }}</span></div>
+                </sc-for>
+              </section>
+            </sc-if>
+          </sc-if>
+
+          <!-- ============ ADD / EDIT ============ -->
+          <sc-if value="{{ isAddEdit }}" hint-placeholder-val="{{ false }}">
+            <section style="{{ ui.formCard }}">
+              <div style="{{ ui.formGrid }}">
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Subscription name</span>
+                  <input style="{{ err.name }}" placeholder="e.g. Figma" value="{{ form.name }}" onInput="{{ formH.name }}" />
+                  <sc-if value="{{ err.nameMsg }}" hint-placeholder-val="{{ false }}"><span style="{{ ui.errMsg }}">{{ err.nameMsg }}</span></sc-if>
+                </label>
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Vendor</span>
+                  <input style="{{ err.vendor }}" placeholder="e.g. Figma Inc." value="{{ form.vendor }}" onInput="{{ formH.vendor }}" />
+                  <sc-if value="{{ err.vendorMsg }}" hint-placeholder-val="{{ false }}"><span style="{{ ui.errMsg }}">{{ err.vendorMsg }}</span></sc-if>
+                </label>
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Category</span>
+                  <select style="{{ ui.input }}" value="{{ form.category }}" onChange="{{ formH.category }}">
+                    <sc-for list="{{ categories }}" as="c" hint-placeholder-count="6"><option value="{{ c }}">{{ c }}</option></sc-for>
+                  </select>
+                </label>
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Status</span>
+                  <select style="{{ ui.input }}" value="{{ form.status }}" onChange="{{ formH.status }}">
+                    <sc-for list="{{ statuses }}" as="s" hint-placeholder-count="4"><option value="{{ s.v }}">{{ s.l }}</option></sc-for>
+                  </select>
+                </label>
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Cost (USD)</span>
+                  <input style="{{ err.cost }}" type="number" placeholder="0.00" value="{{ form.cost }}" onInput="{{ formH.cost }}" />
+                  <sc-if value="{{ err.costMsg }}" hint-placeholder-val="{{ false }}"><span style="{{ ui.errMsg }}">{{ err.costMsg }}</span></sc-if>
+                </label>
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Billing cycle</span>
+                  <select style="{{ ui.input }}" value="{{ form.cycle }}" onChange="{{ formH.cycle }}">
+                    <option value="monthly">Monthly</option><option value="annual">Annual</option>
+                  </select>
+                </label>
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Next renewal date</span>
+                  <input style="{{ err.renewal }}" type="date" value="{{ form.renewal }}" onInput="{{ formH.renewal }}" />
+                  <sc-if value="{{ err.renewalMsg }}" hint-placeholder-val="{{ false }}"><span style="{{ ui.errMsg }}">{{ err.renewalMsg }}</span></sc-if>
+                </label>
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Payment method</span>
+                  <input style="{{ ui.input }}" placeholder="e.g. Visa •• 4421" value="{{ form.method }}" onInput="{{ formH.method }}" />
+                </label>
+                <label style="{{ ui.field }}"><span style="{{ ui.fieldLabel }}">Owner</span>
+                  <input style="{{ ui.input }}" placeholder="e.g. Maya R." value="{{ form.owner }}" onInput="{{ formH.owner }}" />
+                </label>
+                <div style="{{ ui.fieldRow }}">
+                  <span style="{{ ui.fieldLabel }}">Auto-renew</span>
+                  <button style="{{ ui.autoTrack }}" onClick="{{ formH.auto }}"><span style="{{ ui.autoKnob }}"></span></button>
+                </div>
+              </div>
+              <div style="{{ ui.formFoot }}">
+                <button style="{{ ui.ghostBtn }}" onClick="{{ goBack }}">Cancel</button>
+                <button style="{{ ui.primaryBtn }}" onClick="{{ saveForm }}">{{ saveLabel }}</button>
+              </div>
+            </section>
+          </sc-if>
+
+          <!-- ============ REPORTS ============ -->
+          <sc-if value="{{ isReports }}" hint-placeholder-val="{{ false }}">
+            <div style="{{ ui.kpiGrid }}">
+              <sc-for list="{{ reportKpis }}" as="k" hint-placeholder-count="4">
+                <div style="{{ k.style }}"><span style="{{ k.labelStyle }}">{{ k.label }}</span><span style="{{ k.valueStyle }}">{{ k.value }}</span><span style="{{ k.deltaStyle }}">{{ k.delta }}</span></div>
+              </sc-for>
+            </div>
+            <section style="{{ ui.card }}">
+              <div style="{{ ui.cardHead }}"><span style="{{ ui.sectionTitle }}">Monthly spend trend</span><span style="{{ ui.muted }}">last 6 months</span></div>
+              <div style="{{ ui.chartWrap }}">
+                <sc-for list="{{ spendBars }}" as="b" hint-placeholder-count="6">
+                  <div style="{{ ui.barCol }}"><span style="{{ ui.barVal }}">{{ b.value }}</span><div style="{{ b.barStyle }}"></div><span style="{{ ui.barLabel }}">{{ b.month }}</span></div>
+                </sc-for>
+              </div>
+            </section>
+            <div style="{{ ui.dashGrid }}">
+              <section style="{{ ui.card }}">
+                <span style="{{ ui.sectionTitle }}">By category</span>
+                <div style="{{ ui.donutWrap }}">
+                  <div style="{{ donutStyle }}"><div style="{{ ui.donutHole }}"><b style="{{ ui.donutTotal }}">{{ monthlyTotal }}</b><span style="{{ ui.tdVendorSub }}">/mo</span></div></div>
+                  <div style="{{ ui.legend }}">
+                    <sc-for list="{{ catBars }}" as="c" hint-placeholder-count="5">
+                      <div style="{{ ui.legendRow }}"><span style="{{ c.dotStyle }}"></span><span style="{{ ui.legendName }}">{{ c.name }}</span><span style="{{ ui.legendVal }}">{{ c.value }}</span></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </section>
+              <section style="{{ ui.card }}">
+                <span style="{{ ui.sectionTitle }}">Top vendors</span>
+                <sc-for list="{{ topVendors }}" as="v" hint-placeholder-count="5">
+                  <div style="{{ ui.catRow }}"><span style="{{ ui.catLabel }}">{{ v.name }}</span><div style="{{ ui.catTrack }}"><div style="{{ v.barStyle }}"></div></div><span style="{{ ui.catVal }}">{{ v.value }}</span></div>
+                </sc-for>
+              </section>
+            </div>
+            <section style="{{ ui.card }}">
+              <div style="{{ ui.cardHead }}"><span style="{{ ui.sectionTitle }}">Export</span><span style="{{ ui.muted }}">push to your workspace</span></div>
+              <div style="{{ ui.exportRow }}">
+                <button style="{{ ui.ghostBtn }}" onClick="{{ exportNotion }}">Sync to Monthly Report</button>
+                <button style="{{ ui.ghostBtn }}" onClick="{{ exportDrive }}">Save PDF to Drive</button>
+                <button style="{{ ui.ghostBtn }}" onClick="{{ exportCsv }}">Download CSV</button>
+              </div>
+            </section>
+          </sc-if>
+
+          <!-- ============ SETTINGS ============ -->
+          <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+            <section style="{{ ui.card }}">
+              <span style="{{ ui.sectionTitle }}">Integrations</span>
+              <div style="{{ ui.linkList }}">
+                <div style="{{ ui.resRow }}"><span style="{{ ui.resIcon }}">N</span><span style="{{ ui.resMeta }}"><b style="{{ ui.tdName }}">Notion · Operations workspace</b><span style="{{ ui.tdVendorSub }}">Subscription DB, SOP, Monthly Report</span></span><span style="{{ ui.connected }}">Connected</span></div>
+                <div style="{{ ui.resRow }}"><span style="{{ ui.resIconDrive }}">▱</span><span style="{{ ui.resMeta }}"><b style="{{ ui.tdName }}">Google Drive</b><span style="{{ ui.tdVendorSub }}">Invoices / 2026 · auto-filed</span></span><span style="{{ ui.connected }}">Connected</span></div>
+                <div style="{{ ui.resRow }}"><span style="{{ ui.resIcon }}">@</span><span style="{{ ui.resMeta }}"><b style="{{ ui.tdName }}">Email notifications</b><span style="{{ ui.tdVendorSub }}"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ee819e9dae8f8d838bc08d81">[email&#160;protected]</a></span></span><span style="{{ ui.connected }}">Connected</span></div>
+              </div>
+            </section>
+            <section style="{{ ui.card }}">
+              <span style="{{ ui.sectionTitle }}">Notifications</span>
+              <div style="{{ ui.toggleList }}">
+                <sc-for list="{{ toggleRows }}" as="t" hint-placeholder-count="5">
+                  <div style="{{ ui.toggleRow }}"><span style="{{ ui.toggleMeta }}"><b style="{{ ui.tdName }}">{{ t.label }}</b><span style="{{ ui.tdVendorSub }}">{{ t.desc }}</span></span><button style="{{ t.track }}" onClick="{{ t.toggle }}"><span style="{{ t.knob }}"></span></button></div>
+                </sc-for>
+              </div>
+            </section>
+            <section style="{{ ui.card }}">
+              <span style="{{ ui.sectionTitle }}">Roles &amp; permissions</span>
+              <div style="{{ ui.linkList }}">
+                <sc-for list="{{ members }}" as="m" hint-placeholder-count="4">
+                  <div style="{{ ui.resRow }}"><span style="{{ m.avatarStyle }}">{{ m.init }}</span><span style="{{ ui.resMeta }}"><b style="{{ ui.tdName }}">{{ m.name }}</b><span style="{{ ui.tdVendorSub }}">{{ m.email }}</span></span><span style="{{ m.roleStyle }}">{{ m.role }}</span></div>
+                </sc-for>
+              </div>
+            </section>
+            <section style="{{ ui.card }}">
+              <div style="{{ ui.cardHead }}"><span style="{{ ui.sectionTitle }}">Embed in Notion</span></div>
+              <span style="{{ ui.tdVendorSub }}">Paste this URL into a Notion <b style="{{ ui.tdName }}">/embed</b> block. The app resizes to fit and shares your Notion session.</span>
+              <div style="{{ ui.embedRow }}"><code style="{{ ui.embedUrl }}">https://subs.acme.app/embed</code><button style="{{ ui.ghostBtn }}" onClick="{{ copyEmbed }}">Copy</button></div>
+              <div style="{{ ui.appearRow }}"><span style="{{ ui.toggleMeta }}"><b style="{{ ui.tdName }}">Appearance</b><span style="{{ ui.tdVendorSub }}">Match Notion light / dark</span></span><button style="{{ ui.ghostBtn }}" onClick="{{ toggleTheme }}">{{ themeWord }}</button></div>
+            </section>
+          </sc-if>
+
+        </div>
+      </main>
+
+      <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+        <nav style="{{ ui.bottomNav }}">
+          <button style="{{ ui.bnavS.dashboard }}" onClick="{{ goto.dashboard }}"><svg style="{{ ui.bnavIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>Home</button>
+          <button style="{{ ui.bnavS.subscriptions }}" onClick="{{ goto.subscriptions }}"><svg style="{{ ui.bnavIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>Subs</button>
+          <button style="{{ ui.bnavS.renewals }}" onClick="{{ goto.renewals }}"><svg style="{{ ui.bnavIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>Renewals</button>
+          <button style="{{ ui.bnavS.reports }}" onClick="{{ goto.reports }}"><svg style="{{ ui.bnavIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>Reports</button>
+          <button style="{{ ui.bnavS.settings }}" onClick="{{ goto.settings }}"><svg style="{{ ui.bnavIcon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Settings</button>
+        </nav>
+      </sc-if>
+
+    </div>
+  </div>
+</div>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div style="{{ ui.toast }}"><span style="{{ ui.toastDot }}">✓</span>{{ toast }}</div>
+</sc-if>
+</x-dc>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1220,&quot;height&quot;:780},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#2A6FDB&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#2A6FDB&quot;,&quot;#1F8A5B&quot;,&quot;#5B57D9&quot;,&quot;#1A1A1A&quot;]},&quot;brandName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Subscription Tracker&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;defaultDevice&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;]}}">
+class Component extends DCLogic {
+  state = {
+    screen: 'dashboard',
+    device: (this.props && this.props.defaultDevice) || 'desktop',
+    theme: 'light',
+    loading: true,
+    query: '',
+    filter: 'all',
+    selectedId: null,
+    editingId: null,
+    detailTab: 'overview',
+    calMonth: '2026-06',
+    form: this.blank(),
+    errors: {},
+    toast: null,
+    history: ['dashboard'],
+    subs: this.seed(),
+    settings: { emailRenewal:true, remind7:true, remind1:true, paymentConfirm:true, weeklyDigest:false }
+  };
+
+  componentDidMount(){ this._t=setTimeout(()=>this.setState({loading:false}), 950); }
+  componentWillUnmount(){ clearTimeout(this._t); clearTimeout(this._toast); }
+
+  blank(){ return {name:'',vendor:'',category:'Design',cost:'',cycle:'monthly',renewal:'',method:'',owner:'',status:'active',auto:true}; }
+
+  seed(){
+    return [
+      {id:'figma', name:'Figma', vendor:'Figma Inc.', category:'Design', cost:45, cycle:'monthly', renewal:'2026-07-02', status:'due', method:'Visa •• 4421', owner:'Maya R.', auto:true, invoices:8, sop:'Design Tools SOP', drive:'Invoices / Figma'},
+      {id:'slack', name:'Slack', vendor:'Salesforce', category:'Communication', cost:87.50, cycle:'monthly', renewal:'2026-07-05', status:'active', method:'Amex •• 1007', owner:'Dev P.', auto:true, invoices:11, sop:'Comms Stack SOP', drive:'Invoices / Slack'},
+      {id:'gws', name:'Google Workspace', vendor:'Google', category:'Productivity', cost:144, cycle:'monthly', renewal:'2026-07-12', status:'active', method:'ACH • Mercury', owner:'Maya R.', auto:true, invoices:14, sop:'Email & Docs SOP', drive:'Invoices / Google'},
+      {id:'aws', name:'Amazon Web Services', vendor:'Amazon', category:'Infrastructure', cost:412.80, cycle:'monthly', renewal:'2026-07-01', status:'due', method:'Visa •• 4421', owner:'Sam K.', auto:true, invoices:22, sop:'Cloud Infra SOP', drive:'Invoices / AWS'},
+      {id:'notion', name:'Notion', vendor:'Notion Labs', category:'Productivity', cost:32, cycle:'monthly', renewal:'2026-07-18', status:'active', method:'Amex •• 1007', owner:'Maya R.', auto:true, invoices:9, sop:'Knowledge Base SOP', drive:'Invoices / Notion'},
+      {id:'adobe', name:'Adobe Creative Cloud', vendor:'Adobe', category:'Design', cost:599.88, cycle:'annual', renewal:'2026-11-03', status:'active', method:'Visa •• 4421', owner:'Aria L.', auto:true, invoices:2, sop:'Design Tools SOP', drive:'Invoices / Adobe'},
+      {id:'github', name:'GitHub', vendor:'Microsoft', category:'Engineering', cost:84, cycle:'monthly', renewal:'2026-07-09', status:'active', method:'ACH • Mercury', owner:'Sam K.', auto:true, invoices:12, sop:'Source Control SOP', drive:'Invoices / GitHub'},
+      {id:'zoom', name:'Zoom', vendor:'Zoom Video', category:'Communication', cost:74.97, cycle:'monthly', renewal:'2026-06-30', status:'due', method:'Amex •• 1007', owner:'Dev P.', auto:false, invoices:10, sop:'Comms Stack SOP', drive:'Invoices / Zoom'},
+      {id:'hubspot', name:'HubSpot', vendor:'HubSpot Inc.', category:'Marketing', cost:450, cycle:'monthly', renewal:'2026-07-22', status:'active', method:'ACH • Mercury', owner:'Aria L.', auto:true, invoices:6, sop:'CRM SOP', drive:'Invoices / HubSpot'},
+      {id:'linear', name:'Linear', vendor:'Linear Orbit', category:'Engineering', cost:48, cycle:'monthly', renewal:'2026-07-14', status:'trial', method:'—', owner:'Sam K.', auto:false, invoices:0, sop:'Project Mgmt SOP', drive:'Invoices / Linear'},
+      {id:'vercel', name:'Vercel', vendor:'Vercel Inc.', category:'Infrastructure', cost:20, cycle:'monthly', renewal:'2026-08-01', status:'active', method:'Visa •• 4421', owner:'Sam K.', auto:true, invoices:5, sop:'Cloud Infra SOP', drive:'Invoices / Vercel'},
+      {id:'dropbox', name:'Dropbox Business', vendor:'Dropbox', category:'Storage', cost:180, cycle:'annual', renewal:'2026-05-20', status:'cancelled', method:'Visa •• 4421', owner:'Maya R.', auto:false, invoices:3, sop:'Storage SOP', drive:'Invoices / Dropbox'}
+    ];
+  }
+
+  /* ---------- helpers ---------- */
+  today(){ return new Date('2026-06-29T00:00:00'); }
+  isoOf(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  fmt(n){ const v=Math.round(n*100)/100; return '$'+v.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2}); }
+  monthly(s){ return s.cycle==='annual'? s.cost/12 : s.cost; }
+  daysUntil(d){ return Math.round((new Date(d+'T00:00:00')-this.today())/86400000); }
+  fmtDate(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+  fmtIso(iso){ return this.fmtDate(new Date(iso+'T00:00:00')); }
+  rgba(hex,a){ hex=(hex||'#2A6FDB').replace('#',''); if(hex.length===3) hex=hex.split('').map(x=>x+x).join(''); const n=parseInt(hex,16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'; }
+  catColor(cat){ const map={Design:'#2A6FDB',Communication:'#3F9E6E',Productivity:'#8A63D2',Infrastructure:'#C9842B',Engineering:'#C5563E',Marketing:'#D4639B',Storage:'#5B6B7B',Other:'#787774'}; return map[cat]||'#787774'; }
+
+  /* ---------- navigation ---------- */
+  go(screen){ this.setState(st=>({screen, history: st.history.concat(screen)})); }
+  goBack(){ this.setState(st=>{ const h=st.history.slice(0,-1); const prev=h[h.length-1]||'dashboard'; return {history:h.length?h:['dashboard'], screen:prev}; }); }
+  openSub(id){ this.setState(st=>({selectedId:id, screen:'detail', detailTab:'overview', history:st.history.concat('detail')})); }
+  openAdd(){ this.setState(st=>({editingId:'new', form:this.blank(), errors:{}, screen:'addEdit', history:st.history.concat('addEdit')})); }
+  openEdit(){ const s=this.state.subs.find(x=>x.id===this.state.selectedId); if(!s) return; this.setState(st=>({editingId:s.id, errors:{}, form:{name:s.name,vendor:s.vendor,category:s.category,cost:String(s.cost),cycle:s.cycle,renewal:s.renewal,method:s.method,owner:s.owner,status:s.status,auto:s.auto}, screen:'addEdit', history:st.history.concat('addEdit')})); }
+
+  toast(msg){ this.setState({toast:msg}); clearTimeout(this._toast); this._toast=setTimeout(()=>this.setState({toast:null}),2400); }
+  toggleTheme(){ this.setState(st=>({theme: st.theme==='light'?'dark':'light'})); }
+  setDevice(d){ this.setState({device:d}); }
+
+  /* ---------- form ---------- */
+  setForm(k,v){ this.setState(st=>({form:Object.assign({},st.form,{[k]:v})})); }
+  validate(f){ const e={}; if(!f.name.trim()) e.name='Name is required'; if(!f.vendor.trim()) e.vendor='Vendor is required'; const c=parseFloat(f.cost); if(!f.cost||isNaN(c)||c<=0) e.cost='Enter a cost greater than 0'; if(!f.renewal) e.renewal='Pick a renewal date'; return e; }
+  saveForm(){ const f=this.state.form; const e=this.validate(f); if(Object.keys(e).length){ this.setState({errors:e}); return; }
+    const rec={ name:f.name.trim(), vendor:f.vendor.trim(), category:f.category, cost:parseFloat(f.cost), cycle:f.cycle, renewal:f.renewal, status:f.status, method:f.method||'—', owner:f.owner||'—', auto:f.auto };
+    if(this.state.editingId==='new'){ rec.id='s'+Date.now(); rec.invoices=0; rec.sop='General SOP'; rec.drive='Invoices / '+rec.name;
+      this.setState(st=>({subs:[rec].concat(st.subs), errors:{}})); this.go('subscriptions'); this.toast('Subscription added · SOP + Drive folder linked'); }
+    else { this.setState(st=>({subs:st.subs.map(s=>s.id===st.editingId?Object.assign({},s,rec):s), errors:{}, selectedId:st.editingId})); this.go('detail'); this.toast('Changes saved'); }
+  }
+
+  setSetting(k){ this.setState(st=>({settings:Object.assign({},st.settings,{[k]:!st.settings[k]})})); }
+
+  prevMonth(){ const [y,m]=this.state.calMonth.split('-').map(Number); const d=new Date(y,m-2,1); this.setState({calMonth:this.isoOf(d).slice(0,7)}); }
+  nextMonth(){ const [y,m]=this.state.calMonth.split('-').map(Number); const d=new Date(y,m,1); this.setState({calMonth:this.isoOf(d).slice(0,7)}); }
+
+  /* ---------- view models ---------- */
+  daysChip(d, status, c){
+    let txt, col, bg;
+    if(status==='cancelled'){ txt='Cancelled'; col=c.faint; bg='transparent'; }
+    else if(d<0){ txt='Overdue'; col='#C5563E'; bg=this.rgba('#C5563E',0.12); }
+    else if(d===0){ txt='Today'; col='#C9842B'; bg=this.rgba('#C9842B',0.14); }
+    else if(d<=7){ txt='in '+d+'d'; col='#C9842B'; bg=this.rgba('#C9842B',0.14); }
+    else if(d<=30){ txt='in '+d+'d'; col='#3F9E6E'; bg=this.rgba('#3F9E6E',0.12); }
+    else { txt='in '+d+'d'; col=c.sub; bg='transparent'; }
+    return {text:txt, style:{fontSize:'11px',fontWeight:'600',color:col,background:bg,padding:'2px 8px',borderRadius:'999px',whiteSpace:'nowrap'}};
+  }
+  statusBadge(status, c){
+    const m={ active:{l:'Active',col:'#3F9E6E'}, trial:{l:'Trial',col:'#8A63D2'}, due:{l:'Due soon',col:'#C9842B'}, cancelled:{l:'Cancelled',col:c.faint}, expired:{l:'Expired',col:'#C5563E'} };
+    const x=m[status]||m.active;
+    return {label:x.l, style:{fontSize:'11px',fontWeight:'600',color:x.col,background:this.rgba(x.col.indexOf('#')===0?x.col:'#787774',0.13),padding:'3px 9px',borderRadius:'999px',whiteSpace:'nowrap',border:'1px solid '+this.rgba(x.col,0.18)}};
+  }
+  subVM(s, c){
+    const d=this.daysUntil(s.renewal);
+    return {
+      id:s.id, name:s.name, vendor:s.vendor, category:s.category,
+      initial:s.name[0],
+      iconStyle:{flex:'0 0 auto',width:'34px',height:'34px',borderRadius:'8px',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'15px',fontWeight:'700',color:'#fff',background:this.catColor(s.category)},
+      costLabel:this.fmt(s.cost),
+      cycleLabel: s.cycle==='annual'?'/year':'/month',
+      renewalLabel:this.fmtIso(s.renewal),
+      daysLabel:this.daysChip(d,s.status,c).text,
+      daysStyle:this.daysChip(d,s.status,c).style,
+      statusLabel:this.statusBadge(s.status,c).label,
+      statusStyle:this.statusBadge(s.status,c).style,
+      open:()=>this.openSub(s.id)
+    };
+  }
+  invoicesFor(s){ const list=[]; const n=Math.min(s.invoices,6); let base=new Date('2026-06-15T00:00:00'); for(let i=0;i<n;i++){ const d=new Date(base); d.setMonth(d.getMonth()-i); list.push({id:'INV-'+(2048-i*3), date:this.fmtDate(d), amount:this.fmt(this.monthly(s))}); } return list; }
+
+  renderVals(){
+    const st=this.state;
+    const accent=this.props.accent||'#2A6FDB';
+    const dark=st.theme==='dark';
+    const c = dark ? {
+      bg:'#191919', sunken:'#202020', panel:'#242424', text:'rgba(255,255,255,0.89)', sub:'rgba(255,255,255,0.56)', faint:'rgba(255,255,255,0.40)', border:'rgba(255,255,255,0.10)', borderStrong:'rgba(255,255,255,0.16)', accent:accent, accentSoft:this.rgba(accent,0.20), shadow:'0 1px 2px rgba(0,0,0,0.5)', inputBg:'#1c1c1c'
+    } : {
+      bg:'#ffffff', sunken:'#f7f7f5', panel:'#ffffff', text:'#37352f', sub:'#787774', faint:'#9b9a97', border:'#eaeae8', borderStrong:'#e0e0dd', accent:accent, accentSoft:this.rgba(accent,0.10), shadow:'0 1px 2px rgba(15,15,15,0.05),0 1px 3px rgba(15,15,15,0.04)', inputBg:'#ffffff'
+    };
+    const dev=st.device, mobile=dev==='mobile', tablet=dev==='tablet', desktop=dev==='desktop';
+    const fw=mobile?390:(tablet?760:1180), fh=mobile?740:720;
+    const font="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+    const pad = mobile? '14px' : '24px';
+
+    const sub='subscriptions';
+    const screenKey = (st.screen==='detail'||st.screen==='addEdit')?'subscriptions':st.screen;
+    const activeOf=(k)=> screenKey===k;
+
+    /* nav styles */
+    const navS={}, bnavS={};
+    ['dashboard','subscriptions','renewals','reports','settings'].forEach(k=>{
+      const on=activeOf(k);
+      navS[k]={display:'flex',alignItems:'center',gap:'11px',padding:'8px 10px',borderRadius:'7px',cursor:'pointer',fontSize:'14px',fontWeight:on?'600':'500',color:on?c.accent:c.sub,background:on?c.accentSoft:'transparent',border:'none',width:'100%',textAlign:'left',transition:'background .12s'};
+      bnavS[k]={flex:'1',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'3px',cursor:'pointer',color:on?c.accent:c.faint,fontSize:'10px',fontWeight:on?'600':'500',background:'none',border:'none',padding:'7px 0 4px'};
+    });
+    const navIcon={width:'18px',height:'18px',flex:'0 0 auto'};
+    const bnavIcon={width:'21px',height:'21px'};
+
+    /* common */
+    const card={background:c.panel,border:'1px solid '+c.border,borderRadius:'12px',padding:mobile?'15px':'18px',display:'flex',flexDirection:'column',gap:'12px',boxShadow:c.shadow};
+    const sectionTitle={fontSize:'14px',fontWeight:'600',color:c.text,letterSpacing:'-0.01em'};
+    const muted={fontSize:'12px',color:c.faint};
+    const tdName={fontSize:'13.5px',fontWeight:'600',color:c.text};
+    const tdVendorSub={fontSize:'12px',color:c.sub};
+    const primaryBtn={display:'inline-flex',alignItems:'center',gap:'6px',background:c.accent,color:'#fff',border:'none',borderRadius:'8px',padding:mobile?'9px 11px':'8px 14px',fontSize:'13.5px',fontWeight:'600',cursor:'pointer',whiteSpace:'nowrap',boxShadow:c.shadow};
+    const ghostBtn={display:'inline-flex',alignItems:'center',gap:'6px',background:'transparent',color:c.text,border:'1px solid '+c.borderStrong,borderRadius:'8px',padding:'8px 13px',fontSize:'13px',fontWeight:'600',cursor:'pointer',whiteSpace:'nowrap'};
+    const iconBtn={display:'inline-flex',alignItems:'center',justifyContent:'center',width:'30px',height:'30px',borderRadius:'7px',border:'1px solid '+c.border,background:c.panel,color:c.sub,cursor:'pointer'};
+    const input={width:'100%',background:c.inputBg,border:'1px solid '+c.borderStrong,borderRadius:'8px',padding:'9px 11px',fontSize:'14px',color:c.text,outline:'none'};
+    const inputErr=Object.assign({},input,{border:'1px solid #C5563E'});
+    const dashCols = desktop?'1.4fr 1fr':'1fr';
+
+    /* ===== KPIs ===== */
+    const actSubs=st.subs.filter(s=>s.status!=='cancelled'&&s.status!=='expired');
+    const monthlySpend=actSubs.reduce((a,s)=>a+this.monthly(s),0);
+    const upcomingCount=actSubs.filter(s=>{const d=this.daysUntil(s.renewal);return d>=0&&d<=30;}).length;
+    const invThisMonth=st.subs.reduce((a,s)=>a+s.invoices,0);
+    const kpiBox={background:c.panel,border:'1px solid '+c.border,borderRadius:'12px',padding:mobile?'13px':'16px',display:'flex',flexDirection:'column',gap:'5px',boxShadow:c.shadow};
+    const kpiLabel={fontSize:'11.5px',color:c.sub,fontWeight:'500'};
+    const kpiValue={fontSize:mobile?'20px':'24px',fontWeight:'700',color:c.text,letterSpacing:'-0.02em'};
+    const kpiDelta={fontSize:'11.5px',color:'#3F9E6E',fontWeight:'600'};
+    const mkKpi=(label,value,delta,deltaCol)=>({label,value,delta,style:kpiBox,labelStyle:kpiLabel,valueStyle:kpiValue,deltaStyle:Object.assign({},kpiDelta,{color:deltaCol||'#3F9E6E'})});
+    const kpis=[
+      mkKpi('Monthly spend',this.fmt(monthlySpend),'▲ 4.2% vs last month','#C5563E'),
+      mkKpi('Active subscriptions',String(actSubs.length),'2 in trial',c.sub),
+      mkKpi('Renewals · 30 days',String(upcomingCount),'3 due this week','#C9842B'),
+      mkKpi('Invoices on file',String(invThisMonth),'auto-filed to Drive','#3F9E6E')
+    ];
+
+    /* upcoming + agenda */
+    const sortedByDate=actSubs.slice().sort((a,b)=>a.renewal<b.renewal?-1:1);
+    const upcoming=sortedByDate.slice(0,4).map(s=>this.subVM(s,c));
+    const agenda=st.subs.slice().sort((a,b)=>a.renewal<b.renewal?-1:1).map(s=>this.subVM(s,c));
+
+    /* category bars */
+    const catMap={}; actSubs.forEach(s=>{ catMap[s.category]=(catMap[s.category]||0)+this.monthly(s); });
+    const catEntries=Object.keys(catMap).map(k=>({name:k,val:catMap[k]})).sort((a,b)=>b.val-a.val);
+    const catMax=Math.max.apply(null,catEntries.map(e=>e.val).concat([1]));
+    const catBars=catEntries.map(e=>({name:e.name,value:this.fmt(e.val),dotStyle:{flex:'0 0 auto',width:'9px',height:'9px',borderRadius:'3px',background:this.catColor(e.name),display:'inline-block'},barStyle:{height:'8px',borderRadius:'5px',width:Math.max(6,e.val/catMax*100)+'%',background:this.catColor(e.name)}}));
+
+    /* activity */
+    const actDot=(col)=>({flex:'0 0 auto',width:'7px',height:'7px',borderRadius:'50%',marginTop:'6px',background:col});
+    const activity=[
+      {text:'Invoice INV-2048 uploaded to Drive · Figma',time:'2h',dotStyle:actDot('#3F9E6E')},
+      {text:'Zoom renewal in 1 day — auto-renew is off',time:'5h',dotStyle:actDot('#C9842B')},
+      {text:'Slack payment confirmed · $87.50',time:'Yesterday',dotStyle:actDot(c.accent)},
+      {text:'Maya R. added HubSpot subscription',time:'2d',dotStyle:actDot(c.sub)},
+      {text:'AWS flagged Due soon · renewal Jul 1',time:'3d',dotStyle:actDot('#C9842B')}
+    ];
+
+    /* ===== subscriptions list ===== */
+    const filters=[{v:'all',l:'All'},{v:'active',l:'Active'},{v:'trial',l:'Trial'},{v:'due',l:'Due soon'},{v:'cancelled',l:'Cancelled'}];
+    const chip=(on)=>({padding:'6px 13px',borderRadius:'999px',border:'1px solid '+(on?'transparent':c.borderStrong),background:on?c.accent:c.panel,color:on?'#fff':c.sub,fontSize:'12.5px',fontWeight:'600',cursor:'pointer',whiteSpace:'nowrap'});
+    const filterChips=filters.map(f=>({label:f.l,style:chip(st.filter===f.v),set:()=>this.setState({filter:f.v})}));
+    const q=st.query.trim().toLowerCase();
+    let rowsData=st.subs.filter(s=>{
+      const okF= st.filter==='all'? true : s.status===st.filter;
+      const okQ= !q || (s.name+' '+s.vendor+' '+s.category).toLowerCase().indexOf(q)>=0;
+      return okF&&okQ;
+    });
+    const rows=rowsData.map(s=>this.subVM(s,c));
+    const isEmpty=rows.length===0;
+    const showTable=!mobile && !isEmpty;
+    const showCards=mobile && !isEmpty;
+
+    const gridT = {gridTemplateColumns: tablet?'1.6fr 1fr 1fr 1.1fr 0.9fr':'1.8fr 1fr 1fr 1.2fr 0.9fr'};
+    const thBase={fontSize:'11px',fontWeight:'600',color:c.faint,textTransform:'uppercase',letterSpacing:'0.04em'};
+    const trow={display:'grid',alignItems:'center',gap:'10px',padding:'12px 16px',borderTop:'1px solid '+c.border,background:'transparent',border:'none',borderTopColor:c.border,cursor:'pointer',textAlign:'left',width:'100%',gridTemplateColumns:gridT.gridTemplateColumns};
+    const thead=Object.assign({},trow,{borderTop:'none',padding:'12px 16px 10px'});
+
+    /* ===== calendar ===== */
+    const [cy,cm]=st.calMonth.split('-').map(Number);
+    const first=new Date(cy,cm-1,1); const startDay=first.getDay();
+    const calCells=[];
+    for(let i=0;i<42;i++){ const d=new Date(cy,cm-1,1-startDay+i); const iso=this.isoOf(d); const inMonth=d.getMonth()===cm-1; const isToday=iso==='2026-06-29';
+      const rens=st.subs.filter(s=>s.renewal===iso&&s.status!=='cancelled');
+      const chips=rens.slice(0,2).map(s=>({label:s.name,style:{fontSize:'10px',fontWeight:'600',color:'#fff',background:this.catColor(s.category),borderRadius:'4px',padding:'1px 5px',marginTop:'2px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'100%'}}));
+      if(rens.length>2) chips.push({label:'+'+(rens.length-2),style:{fontSize:'10px',fontWeight:'600',color:c.sub,marginTop:'2px'}});
+      calCells.push({day:String(d.getDate()),inMonth,chips,
+        style:{minHeight:mobile?'52px':'78px',border:'1px solid '+c.border,borderRadius:'7px',padding:'5px',display:'flex',flexDirection:'column',gap:'1px',background:isToday?c.accentSoft:(inMonth?c.panel:'transparent'),opacity:inMonth?1:0.45,overflow:'hidden'},
+        dayStyle:{fontSize:'11.5px',fontWeight:isToday?'700':'500',color:isToday?c.accent:c.sub}});
+    }
+    const monthLabel=first.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    const showCalendar=!mobile;
+
+    /* ===== detail ===== */
+    const sel=st.subs.find(s=>s.id===st.selectedId);
+    let detail={initial:'',name:'',vendor:'',category:'',costLabel:'',cycleLabel:'',renewalLabel:'',autoLabel:'',method:'',owner:'',sop:'',drive:'',invoiceCount:0,iconStyle:{},statusStyle:{},statusLabel:''};
+    let detailInvoices=[], detailActivity=[];
+    if(sel){ const vm=this.subVM(sel,c);
+      detail={initial:sel.name[0],name:sel.name,vendor:sel.vendor,category:sel.category,costLabel:this.fmt(sel.cost),cycleLabel:sel.cycle==='annual'?'Annual':'Monthly',renewalLabel:this.fmtIso(sel.renewal),autoLabel:sel.auto?'On':'Off',method:sel.method,owner:sel.owner,sop:sel.sop,drive:sel.drive,invoiceCount:sel.invoices,iconStyle:vm.iconStyle,statusStyle:vm.statusStyle,statusLabel:vm.statusLabel};
+      detailInvoices=this.invoicesFor(sel);
+      detailActivity=[
+        {text:'Invoice uploaded · '+(detailInvoices[0]?detailInvoices[0].id:'—'),time:'2d',dotStyle:actDot('#3F9E6E')},
+        {text:'Renewal reminder sent to '+sel.owner,time:'5d',dotStyle:actDot('#C9842B')},
+        {text:'Payment method set to '+sel.method,time:'12d',dotStyle:actDot(c.accent)},
+        {text:sel.name+' linked to '+sel.sop,time:'1mo',dotStyle:actDot(c.sub)}
+      ];
+    }
+    const tab=(k)=>({padding:'8px 4px',marginRight:'18px',background:'none',border:'none',borderBottom:'2px solid '+(st.detailTab===k?c.accent:'transparent'),color:st.detailTab===k?c.text:c.sub,fontSize:'13.5px',fontWeight:'600',cursor:'pointer'});
+
+    /* ===== reports ===== */
+    const annualized=monthlySpend*12;
+    const reportKpis=[
+      mkKpi('Monthly run-rate',this.fmt(monthlySpend),'▲ 4.2%','#C5563E'),
+      mkKpi('Annualized',this.fmt(annualized),'projected',c.sub),
+      mkKpi('Avg / subscription',this.fmt(monthlySpend/Math.max(actSubs.length,1)),'per month',c.sub),
+      mkKpi('Categories',String(catEntries.length),'tracked',c.sub)
+    ];
+    const series=[{m:'Jan',v:1486},{m:'Feb',v:1542},{m:'Mar',v:1498},{m:'Apr',v:1604},{m:'May',v:1671},{m:'Jun',v:Math.round(monthlySpend)}];
+    const sMax=Math.max.apply(null,series.map(s=>s.v));
+    const spendBars=series.map(s=>({month:s.m,value:this.fmt(s.v),barStyle:{width:'100%',height:Math.max(8,s.v/sMax*150)+'px',borderRadius:'6px 6px 3px 3px',background:s.m==='Jun'?c.accent:this.rgba(c.accent,0.32)}}));
+    let acc=0; const totalCat=catEntries.reduce((a,e)=>a+e.val,0)||1; const stops=catEntries.map(e=>{const start=acc/totalCat*360; acc+=e.val; const end=acc/totalCat*360; return this.catColor(e.name)+' '+start+'deg '+end+'deg';});
+    const donutStyle={width:'128px',height:'128px',borderRadius:'50%',flex:'0 0 auto',background:'conic-gradient('+stops.join(',')+')',display:'flex',alignItems:'center',justifyContent:'center'};
+    const topVendors=actSubs.slice().sort((a,b)=>this.monthly(b)-this.monthly(a)).slice(0,5).map(s=>{const v=this.monthly(s); return {name:s.name,value:this.fmt(v),barStyle:{height:'8px',borderRadius:'5px',width:Math.max(8,v/this.monthly(actSubs.slice().sort((a,b)=>this.monthly(b)-this.monthly(a))[0])*100)+'%',background:c.accent}};});
+
+    /* ===== settings ===== */
+    const track=(on)=>({position:'relative',width:'40px',height:'23px',borderRadius:'999px',border:'none',background:on?c.accent:c.borderStrong,cursor:'pointer',flex:'0 0 auto',transition:'background .15s'});
+    const knob=(on)=>({position:'absolute',top:'2.5px',left:on?'19px':'2.5px',width:'18px',height:'18px',borderRadius:'50%',background:'#fff',transition:'left .15s',boxShadow:'0 1px 2px rgba(0,0,0,0.3)'});
+    const tdefs=[
+      {k:'emailRenewal',label:'Renewal email',desc:'Email the owner when a renewal is confirmed'},
+      {k:'remind7',label:'7-day reminder',desc:'Heads-up one week before renewal'},
+      {k:'remind1',label:'1-day reminder',desc:'Final reminder the day before'},
+      {k:'paymentConfirm',label:'Payment confirmations',desc:'Notify when a payment clears'},
+      {k:'weeklyDigest',label:'Weekly digest',desc:'Monday summary of spend & renewals'}
+    ];
+    const toggleRows=tdefs.map(t=>({label:t.label,desc:t.desc,track:track(st.settings[t.k]),knob:knob(st.settings[t.k]),toggle:()=>this.setSetting(t.k)}));
+    const roleStyle=(col)=>({fontSize:'11px',fontWeight:'600',color:col,background:this.rgba(col,0.13),padding:'3px 9px',borderRadius:'999px',whiteSpace:'nowrap'});
+    const avatarOf=(col)=>({flex:'0 0 auto',width:'32px',height:'32px',borderRadius:'8px',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',fontWeight:'700',color:'#fff',background:col});
+    const members=[
+      {name:'Maya Rao',email:'maya@acme.co',init:'MR',role:'Owner',roleStyle:roleStyle(c.accent),avatarStyle:avatarOf('#2A6FDB')},
+      {name:'Dev Patel',email:'dev@acme.co',init:'DP',role:'Admin',roleStyle:roleStyle('#3F9E6E'),avatarStyle:avatarOf('#3F9E6E')},
+      {name:'Sam Kim',email:'sam@acme.co',init:'SK',role:'Member',roleStyle:roleStyle('#8A63D2'),avatarStyle:avatarOf('#8A63D2')},
+      {name:'Aria Lopez',email:'aria@acme.co',init:'AL',role:'Viewer',roleStyle:roleStyle(c.sub),avatarStyle:avatarOf('#5B6B7B')}
+    ];
+
+    /* device chrome */
+    const devBtnBase={display:'inline-flex',alignItems:'center',justifyContent:'center',width:'30px',height:'26px',border:'none',borderRadius:'6px',cursor:'pointer'};
+    const devBtn={}; ['mobile','tablet','desktop'].forEach(k=>{ const on=dev===k; devBtn[k]=Object.assign({},devBtnBase,{background:on?'#fff':'transparent',color:on?'#37352f':'rgba(255,255,255,0.7)',boxShadow:on?'0 1px 2px rgba(0,0,0,0.2)':'none'}); });
+
+    /* page titles */
+    const titles={dashboard:'Dashboard',subscriptions:'Subscriptions',renewals:'Renewals',reports:'Reports',settings:'Settings',detail:sel?sel.name:'Subscription',addEdit:st.editingId==='new'?'Add subscription':'Edit subscription'};
+
+    const err={
+      name: st.errors.name?inputErr:input, nameMsg:st.errors.name||'',
+      vendor: st.errors.vendor?inputErr:input, vendorMsg:st.errors.vendor||'',
+      cost: st.errors.cost?inputErr:input, costMsg:st.errors.cost||'',
+      renewal: st.errors.renewal?inputErr:input, renewalMsg:st.errors.renewal||''
+    };
+
+    const ui={
+      stage:{minHeight:'100vh',width:'100%',background:'#e9e9e7',display:'flex',flexDirection:'column',alignItems:'center',padding:mobile?'18px 10px 28px':'22px 16px 36px',fontFamily:font,gap:'14px'},
+      chromeBar:{width:Math.min(fw,1180)+'px',maxWidth:'100%',display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',flexWrap:'wrap'},
+      crumbWrap:{display:'flex',alignItems:'center',gap:'7px',fontSize:'12.5px',minWidth:0,flexWrap:'wrap'},
+      crumbDot:{width:'9px',height:'9px',borderRadius:'2px',background:accent,flex:'0 0 auto'},
+      crumb:{color:'#37352f',fontWeight:'600'},
+      crumbMuted:{color:'#9b9a97'},
+      crumbSep:{color:'#c4c4c1'},
+      embedTag:{fontSize:'10.5px',fontWeight:'600',color:'#787774',background:'#fff',border:'1px solid #e0e0dd',borderRadius:'999px',padding:'2px 8px'},
+      chromeRight:{display:'flex',alignItems:'center',gap:'10px'},
+      devGroup:{display:'flex',gap:'2px',background:'#37352f',borderRadius:'8px',padding:'3px'},
+      devBtn:devBtn,
+      themeBtn:{width:'34px',height:'32px',borderRadius:'8px',border:'1px solid #e0e0dd',background:'#fff',cursor:'pointer',fontSize:'15px',display:'inline-flex',alignItems:'center',justifyContent:'center'},
+      deviceFrame:{width:fw+'px',maxWidth:'100%',height:fh+'px',background:c.bg,borderRadius:mobile?'26px':'14px',border:mobile?'8px solid #2a2a2a':'1px solid '+c.borderStrong,overflow:'hidden',boxShadow:'0 18px 50px rgba(15,15,15,0.18)',position:'relative'},
+      page:{display:'flex',height:'100%',width:'100%',background:c.bg,color:c.text,position:'relative'},
+      sidebar:{width:tablet?'210px':'232px',flex:'0 0 auto',borderRight:'1px solid '+c.border,background:c.sunken,display:'flex',flexDirection:'column',padding:'16px 12px'},
+      brand:{display:'flex',alignItems:'center',gap:'9px',padding:'4px 8px 16px'},
+      brandDot:{color:accent,fontSize:'15px'},
+      brandName:{fontSize:'14.5px',fontWeight:'700',color:c.text,letterSpacing:'-0.01em'},
+      navWrap:{display:'flex',flexDirection:'column',gap:'3px'},
+      navS:navS, navIcon:navIcon,
+      sideFoot:{marginTop:'auto',display:'flex',flexDirection:'column',gap:'8px',paddingTop:'14px'},
+      integ:{display:'flex',alignItems:'center',gap:'7px',fontSize:'11.5px',color:c.sub},
+      integDot:{width:'7px',height:'7px',borderRadius:'50%',background:'#3F9E6E',flex:'0 0 auto'},
+      userRow:{display:'flex',alignItems:'center',gap:'9px',padding:'9px 8px',borderRadius:'8px',background:c.panel,border:'1px solid '+c.border,marginTop:'4px'},
+      avatar:{width:'30px',height:'30px',borderRadius:'7px',background:accent,color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'11.5px',fontWeight:'700',flex:'0 0 auto'},
+      userMeta:{display:'flex',flexDirection:'column',lineHeight:1.2},
+      userName:{fontSize:'12.5px',fontWeight:'600',color:c.text},
+      userRole:{fontSize:'11px',color:c.sub},
+
+      main:{flex:'1 1 auto',display:'flex',flexDirection:'column',minWidth:0,height:'100%'},
+      topbar:{flex:'0 0 auto',height:'56px',borderBottom:'1px solid '+c.border,display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 '+pad,background:c.bg,position:'sticky',top:0,zIndex:5},
+      topLeft:{display:'flex',alignItems:'center',gap:'8px',minWidth:0},
+      backBtn:Object.assign({},iconBtn,{border:'none',background:'transparent',color:c.text}),
+      pageTitle:{fontSize:mobile?'16px':'17px',fontWeight:'700',color:c.text,letterSpacing:'-0.02em',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'},
+      topRight:{display:'flex',alignItems:'center',gap:'9px'},
+      bellBtn:Object.assign({},iconBtn,{position:'relative'}),
+      bellDot:{position:'absolute',top:'5px',right:'6px',width:'7px',height:'7px',borderRadius:'50%',background:'#C5563E',border:'1.5px solid '+c.panel},
+      primaryBtn:primaryBtn,
+      addLabel:{display:mobile?'none':'inline'},
+      content:{flex:'1 1 auto',overflowY:'auto',padding:pad,display:'flex',flexDirection:'column',gap:mobile?'12px':'16px',paddingBottom:mobile?'80px':pad},
+
+      kpiGrid:{display:'grid',gap:mobile?'10px':'14px',gridTemplateColumns:desktop?'repeat(4,1fr)':'repeat(2,1fr)'},
+      dashGrid:{display:'grid',gap:mobile?'12px':'16px',gridTemplateColumns:dashCols},
+      detailGrid:{display:'grid',gap:mobile?'12px':'16px',gridTemplateColumns:desktop?'1fr 1fr':'1fr'},
+      card:card, cardHead:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'8px'},
+      sectionTitle:sectionTitle, muted:muted,
+      linkBtn:{background:'none',border:'none',color:c.accent,fontSize:'12.5px',fontWeight:'600',cursor:'pointer',padding:0},
+
+      renewRow:{display:'flex',alignItems:'center',gap:'11px',padding:'9px 0',borderTop:'1px solid '+c.border,background:'none',border:'none',borderTopColor:c.border,width:'100%',cursor:'pointer',textAlign:'left'},
+      renewMeta:{display:'flex',flexDirection:'column',minWidth:0,flex:'1 1 auto',lineHeight:1.3},
+      renewName:{fontSize:'13.5px',fontWeight:'600',color:c.text},
+      renewSub:{fontSize:'12px',color:c.sub},
+      renewRight:{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:'3px',flex:'0 0 auto'},
+      renewDate:{fontSize:'11.5px',color:c.faint},
+
+      catRow:{display:'flex',alignItems:'center',gap:'10px'},
+      catLabel:{display:'flex',alignItems:'center',gap:'7px',fontSize:'12.5px',color:c.text,flex:'0 0 38%',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'},
+      catTrack:{flex:'1 1 auto',height:'8px',background:c.sunken,borderRadius:'5px',overflow:'hidden'},
+      catVal:{fontSize:'12.5px',fontWeight:'600',color:c.text,flex:'0 0 auto',minWidth:'54px',textAlign:'right'},
+
+      actRow:{display:'flex',alignItems:'flex-start',gap:'10px',padding:'7px 0',borderTop:'1px solid '+c.border},
+      actText:{flex:'1 1 auto',fontSize:'12.5px',color:c.text,lineHeight:1.4},
+      actTime:{fontSize:'11px',color:c.faint,flex:'0 0 auto'},
+
+      searchWrap:{position:'relative',display:'flex',alignItems:'center'},
+      searchIcon:{position:'absolute',left:'12px',color:c.faint,display:'flex',pointerEvents:'none'},
+      searchInput:Object.assign({},input,{paddingLeft:'36px'}),
+      chipRow:{display:'flex',gap:'8px',overflowX:'auto',paddingBottom:'2px'},
+
+      empty:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'8px',padding:'48px 20px',textAlign:'center',background:c.panel,border:'1px dashed '+c.borderStrong,borderRadius:'12px'},
+      emptyIcon:{width:'52px',height:'52px',borderRadius:'14px',background:c.sunken,display:'flex',alignItems:'center',justifyContent:'center',color:c.faint},
+      emptyTitle:{fontSize:'15px',fontWeight:'600',color:c.text},
+      emptyText:{fontSize:'13px',color:c.sub,maxWidth:'260px'},
+      ghostBtn:ghostBtn,
+
+      tableCard:{background:c.panel,border:'1px solid '+c.border,borderRadius:'12px',overflow:'hidden',boxShadow:c.shadow},
+      thead:thead, thVendor:thBase, thCat:thBase, thCost:thBase, thDate:thBase, thStatus:thBase,
+      trow:trow,
+      tdVendor:{display:'flex',alignItems:'center',gap:'10px',minWidth:0},
+      tdVendorMeta:{display:'flex',flexDirection:'column',minWidth:0,lineHeight:1.3},
+      tdName:tdName, tdVendorSub:tdVendorSub,
+      tdCat:{fontSize:'13px',color:c.sub},
+      tdCost:{display:'flex',flexDirection:'column',lineHeight:1.3},
+      tdDate:{display:'flex',flexDirection:'column',gap:'3px',alignItems:'flex-start',lineHeight:1.3},
+      tdStatus:{display:'flex'},
+
+      cardList:{display:'flex',flexDirection:'column',gap:'10px'},
+      subCard:{display:'flex',flexDirection:'column',gap:'11px',padding:'14px',background:c.panel,border:'1px solid '+c.border,borderRadius:'12px',cursor:'pointer',textAlign:'left',boxShadow:c.shadow},
+      subCardTop:{display:'flex',alignItems:'center',gap:'11px'},
+      subCardName:{display:'flex',flexDirection:'column',flex:'1 1 auto',minWidth:0,lineHeight:1.3},
+      subCardBot:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'10px',paddingTop:'10px',borderTop:'1px solid '+c.border},
+      subCardCost:{display:'flex',alignItems:'baseline',gap:'5px'},
+      subCardRen:{display:'flex',alignItems:'center',gap:'8px'},
+
+      calHead:{display:'flex',alignItems:'center',justifyContent:'space-between'},
+      calNav:{display:'flex',gap:'6px'}, iconBtn:iconBtn,
+      calDow:{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:'5px',marginBottom:'2px'},
+      dowCell:{fontSize:'10.5px',fontWeight:'600',color:c.faint,textAlign:'center',textTransform:'uppercase',letterSpacing:'0.03em'},
+      calGrid:{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:'5px'},
+
+      detailHead:{display:'flex',alignItems:'center',gap:'13px',flexWrap:mobile?'wrap':'nowrap'},
+      detailHeadMeta:{display:'flex',flexDirection:'column',gap:'4px',flex:'1 1 auto',minWidth:0},
+      detailTitleRow:{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'},
+      detailName:{fontSize:'19px',fontWeight:'700',color:c.text,letterSpacing:'-0.02em'},
+      detailVendor:{fontSize:'13px',color:c.sub},
+      detailActions:{display:'flex',gap:'8px',flex:'0 0 auto',width:mobile?'100%':'auto'},
+
+      tabs:{display:'flex',borderBottom:'1px solid '+c.border,marginTop:'2px'},
+      tab:{overview:tab('overview'),invoices:tab('invoices'),activity:tab('activity')},
+      factGrid:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'14px 16px'},
+      fact:{display:'flex',flexDirection:'column',gap:'3px'},
+      factLabel:{fontSize:'11.5px',color:c.sub},
+      factVal:{fontSize:'14px',fontWeight:'600',color:c.text},
+      linkList:{display:'flex',flexDirection:'column',gap:'8px'},
+      resRow:{display:'flex',alignItems:'center',gap:'11px',padding:'11px',borderRadius:'9px',border:'1px solid '+c.border,background:c.bg,cursor:'pointer',textAlign:'left',width:'100%'},
+      resIcon:{flex:'0 0 auto',width:'34px',height:'34px',borderRadius:'8px',background:c.accentSoft,color:c.accent,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'11px',fontWeight:'700'},
+      resIconDrive:{flex:'0 0 auto',width:'34px',height:'34px',borderRadius:'8px',background:this.rgba('#3F9E6E',0.12),color:'#3F9E6E',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'16px'},
+      resMeta:{display:'flex',flexDirection:'column',flex:'1 1 auto',minWidth:0,lineHeight:1.35},
+      extIcon:{color:c.faint,fontSize:'15px',flex:'0 0 auto'},
+      connected:{fontSize:'11px',fontWeight:'600',color:'#3F9E6E',background:this.rgba('#3F9E6E',0.12),padding:'3px 9px',borderRadius:'999px',flex:'0 0 auto'},
+
+      invRow:{display:'flex',alignItems:'center',gap:'11px',padding:'10px',borderTop:'1px solid '+c.border,background:'none',border:'none',borderTopColor:c.border,width:'100%',cursor:'pointer',textAlign:'left'},
+      invIcon:{flex:'0 0 auto',width:'30px',height:'30px',borderRadius:'7px',background:this.rgba('#C5563E',0.12),color:'#C5563E',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'9.5px',fontWeight:'700'},
+      invMeta:{display:'flex',flexDirection:'column',flex:'1 1 auto',minWidth:0,lineHeight:1.3},
+      invAmt:{fontSize:'13.5px',fontWeight:'600',color:c.text,flex:'0 0 auto'},
+      timelineRow:{display:'flex',alignItems:'flex-start',gap:'10px',padding:'8px 0',borderTop:'1px solid '+c.border},
+
+      formCard:Object.assign({},card,{gap:'18px',maxWidth:desktop?'720px':'100%'}),
+      formGrid:{display:'grid',gridTemplateColumns:mobile?'1fr':'1fr 1fr',gap:'15px'},
+      field:{display:'flex',flexDirection:'column',gap:'6px'},
+      fieldLabel:{fontSize:'12.5px',fontWeight:'600',color:c.text},
+      input:input, errMsg:{fontSize:'11.5px',color:'#C5563E',fontWeight:'500'},
+      fieldRow:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'10px',gridColumn:mobile?'auto':'1 / -1',paddingTop:'4px'},
+      autoTrack:Object.assign({},track(st.form.auto)), autoKnob:knob(st.form.auto),
+      formFoot:{display:'flex',justifyContent:'flex-end',gap:'10px',borderTop:'1px solid '+c.border,paddingTop:'16px'},
+
+      chartWrap:{display:'flex',alignItems:'flex-end',justifyContent:'space-between',gap:mobile?'7px':'14px',height:'200px',paddingTop:'8px'},
+      barCol:{flex:'1 1 0',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',gap:'6px',height:'100%'},
+      barVal:{fontSize:'10px',color:c.sub,fontWeight:'600'},
+      barLabel:{fontSize:'11px',color:c.faint},
+      donutWrap:{display:'flex',alignItems:'center',gap:'20px',flexWrap:mobile?'wrap':'nowrap'},
+      donutHole:{width:'82px',height:'82px',borderRadius:'50%',background:c.panel,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.1},
+      donutTotal:{fontSize:'15px',fontWeight:'700',color:c.text},
+      legend:{display:'flex',flexDirection:'column',gap:'8px',flex:'1 1 auto',minWidth:'150px'},
+      legendRow:{display:'flex',alignItems:'center',gap:'8px'},
+      legendName:{fontSize:'12.5px',color:c.text,flex:'1 1 auto'},
+      legendVal:{fontSize:'12.5px',fontWeight:'600',color:c.sub},
+      exportRow:{display:'flex',gap:'10px',flexWrap:'wrap'},
+
+      toggleList:{display:'flex',flexDirection:'column',gap:'2px'},
+      toggleRow:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'14px',padding:'11px 0',borderTop:'1px solid '+c.border},
+      toggleMeta:{display:'flex',flexDirection:'column',gap:'2px',minWidth:0,lineHeight:1.35},
+      embedRow:{display:'flex',alignItems:'center',gap:'9px',flexWrap:'wrap'},
+      embedUrl:{flex:'1 1 auto',minWidth:'180px',fontSize:'12.5px',fontFamily:'ui-monospace,Menlo,monospace',color:c.text,background:c.sunken,border:'1px solid '+c.border,borderRadius:'8px',padding:'9px 11px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'},
+      appearRow:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',borderTop:'1px solid '+c.border,paddingTop:'14px'},
+
+      bottomNav:{position:'absolute',bottom:0,left:0,right:0,height:'62px',borderTop:'1px solid '+c.border,background:c.bg,display:'flex',alignItems:'stretch',padding:'0 4px',zIndex:8},
+      bnavS:bnavS, bnavIcon:bnavIcon,
+
+      skel:{
+        kpi:{height:'84px',borderRadius:'12px',background:'linear-gradient(90deg,'+c.sunken+' 25%,'+(dark?'#2c2c2c':'#efefee')+' 37%,'+c.sunken+' 63%)',backgroundSize:'800px 100%',animation:'shimmer 1.3s infinite'},
+        block:{height:'180px',borderRadius:'12px',background:'linear-gradient(90deg,'+c.sunken+' 25%,'+(dark?'#2c2c2c':'#efefee')+' 37%,'+c.sunken+' 63%)',backgroundSize:'800px 100%',animation:'shimmer 1.3s infinite'}
+      },
+
+      toast:{position:'fixed',bottom:'26px',left:'50%',transform:'translateX(-50%)',background:'#37352f',color:'#fff',padding:'11px 16px',borderRadius:'10px',fontSize:'13px',fontWeight:'500',display:'flex',alignItems:'center',gap:'9px',boxShadow:'0 8px 30px rgba(0,0,0,0.3)',zIndex:50,animation:'fadeUp .2s ease',maxWidth:'90vw'},
+      toastDot:{display:'inline-flex',alignItems:'center',justifyContent:'center',width:'18px',height:'18px',borderRadius:'50%',background:'#3F9E6E',color:'#fff',fontSize:'11px',flex:'0 0 auto'}
+    };
+
+    return {
+      ui, brandName:this.props.brandName||'Subscription Tracker',
+      showSidebar:!mobile, isMobile:mobile,
+      themeIcon: dark?'☀':'☾', themeWord: dark?'Switch to light':'Switch to dark',
+      setDevice:{mobile:()=>this.setDevice('mobile'),tablet:()=>this.setDevice('tablet'),desktop:()=>this.setDevice('desktop')},
+      toggleTheme:()=>this.toggleTheme(),
+      goto:{dashboard:()=>this.go('dashboard'),subscriptions:()=>this.go('subscriptions'),renewals:()=>this.go('renewals'),reports:()=>this.go('reports'),settings:()=>this.go('settings')},
+      openRenewals:()=>this.go('renewals'),
+      pageTitle:titles[st.screen]||'',
+      showBack: st.screen==='detail'||st.screen==='addEdit',
+      goBack:()=>this.goBack(),
+      showAdd: st.screen==='dashboard'||st.screen==='subscriptions',
+      openAdd:()=>this.openAdd(),
+      hasAlerts:true,
+
+      isDashboard:st.screen==='dashboard', loading:st.loading, ready:!st.loading,
+      kpis, upcoming, catBars, activity,
+
+      isSubs:st.screen==='subscriptions',
+      query:st.query, onQuery:(e)=>this.setState({query:e.target.value}),
+      filterChips, rows, isEmpty, showTable, showCards, clearFilters:()=>this.setState({query:'',filter:'all'}),
+
+      isRenewals:st.screen==='renewals', showCalendar, dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], calCells, monthLabel, prevMonth:()=>this.prevMonth(), nextMonth:()=>this.nextMonth(), agenda,
+
+      isDetail:st.screen==='detail', detail, detailInvoices, detailActivity,
+      detailTab:st.detailTab, tabOverview:st.detailTab==='overview', tabInvoices:st.detailTab==='invoices', tabActivity:st.detailTab==='activity',
+      setTab:{overview:()=>this.setState({detailTab:'overview'}),invoices:()=>this.setState({detailTab:'invoices'}),activity:()=>this.setState({detailTab:'activity'})},
+      editCurrent:()=>this.openEdit(), uploadInvoice:()=>this.toast('Invoice uploaded to Google Drive'), openLink:()=>this.toast('Opening in Notion / Drive…'),
+
+      isAddEdit:st.screen==='addEdit',
+      form:st.form, err,
+      categories:['Design','Communication','Productivity','Infrastructure','Engineering','Marketing','Storage','Other'],
+      statuses:[{v:'active',l:'Active'},{v:'trial',l:'Trial'},{v:'due',l:'Due soon'},{v:'cancelled',l:'Cancelled'}],
+      formH:{name:(e)=>this.setForm('name',e.target.value),vendor:(e)=>this.setForm('vendor',e.target.value),category:(e)=>this.setForm('category',e.target.value),status:(e)=>this.setForm('status',e.target.value),cost:(e)=>this.setForm('cost',e.target.value),cycle:(e)=>this.setForm('cycle',e.target.value),renewal:(e)=>this.setForm('renewal',e.target.value),method:(e)=>this.setForm('method',e.target.value),owner:(e)=>this.setForm('owner',e.target.value),auto:()=>this.setForm('auto',!st.form.auto)},
+      saveForm:()=>this.saveForm(), saveLabel: st.editingId==='new'?'Add subscription':'Save changes',
+
+      isReports:st.screen==='reports', reportKpis, spendBars, donutStyle, monthlyTotal:this.fmt(monthlySpend), topVendors,
+      exportNotion:()=>this.toast('Synced to Monthly Report in Notion'), exportDrive:()=>this.toast('Report PDF saved to Drive'), exportCsv:()=>this.toast('CSV downloaded'),
+
+      isSettings:st.screen==='settings', toggleRows, members, copyEmbed:()=>this.toast('Embed link copied'), themeWord: dark?'Switch to light':'Switch to dark',
+
+      toast:st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
